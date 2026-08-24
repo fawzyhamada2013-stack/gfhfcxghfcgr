@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>لعبة سرعة الاستجابة</title>
+    <style>
+        body { font-family: Tahoma, sans-serif; text-align: center; background: #1a1a1a; color: white; padding-top: 50px; }
+        #gameBox { width: 300px; height: 300px; background-color: #333; margin: 20px auto; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; border-radius: 12px; transition: background 0.2s; }
+        .active { background-color: #e74c3c !important; }
+    </style>
+</head>
+<body>
+
+    <h2>اختبر سرعة رد فعل دماغك وعضلة اليد</h2>
+    <p>اضغط على المربع فور تحوله إلى اللون الأحمر!</p>
+    <div id="gameBox">انتظر ظهور اللون...</div>
+    <h3 id="result"></h3>
+
+    <script>
+        const box = document.getElementById('gameBox');
+        const result = document.getElementById('result');
+        let startTime, timeoutId;
+        let gameState = 'waiting';
+
+        function startGame() {
+            gameState = 'waiting';
+            box.textContent = 'انتظر...';
+            box.classList.remove('active');
+            
+            const randomTime = Math.random() * 3000 + 2000; // وقت عشوائي بين 2 إلى 5 ثوانٍ
+            
+            timeoutId = setTimeout(() => {
+                gameState = 'ready';
+                box.textContent = 'اضغط الآن!';
+                box.classList.add('active');
+                startTime = performance.now();
+            }, randomTime);
+        }
+
+        box.addEventListener('click', () => {
+            if (gameState === 'waiting') {
+                clearTimeout(timeoutId);
+                box.textContent = 'لقد استعجلت! حاول مجدداً.';
+                setTimeout(startGame, 2000);
+            } else if (gameState === 'ready') {
+                const reactionTime = Math.round(performance.now() - startTime);
+                result.textContent = `سرعة استجابتك: ${reactionTime} مللي ثانية`;
+                gameState = 'done';
+                box.textContent = 'اضغط للإعادة';
+                setTimeout(startGame, 3000);
+            } else if (gameState === 'done' || box.textContent === 'اضغط للإعادة') {
+                result.textContent = '';
+                startGame();
+            }
+        });
+
+        startGame();
+    </script>
+</body>
+</html>
+
